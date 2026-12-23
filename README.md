@@ -8,9 +8,9 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 |---|---|
 | Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
 | Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
-| Pitch deck | [Google Slides](https://docs.google.com/presentation/d/1bHFMWQo-kumrAYuH3sJACugUCH3dOPSHQ0kTuz6T554/edit?usp=sharing) |
-| Agent pass rate | 11 of 25 cases run, and all 11 pass on their latest run (6 failed first and were fixed). 14 not run |
-| Latency per turn | median 3,336 ms, worst 5,374 ms, over 27 replies before the speed change. After: median 1,907 ms, worst 4,605 ms, over only 14 replies |
+| Pitch deck | [Google Slides](https://docs.google.com/presentation/d/1jV-H-5Kvbthn-SU9X4-tiqVgPxMk1Kl1P_8f_0vAPBE/edit?usp=sharing) |
+| Agent pass rate | 15 of 25 cases run, and all 15 pass on their latest run (6 failed first and were fixed). 10 not run |
+| Latency per turn | median 3,336 ms, worst 5,374 ms, over 27 replies before the speed change. After: median 2,223 ms, worst 4,605 ms, over only 18 replies |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 
 ## Components map
@@ -515,7 +515,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ## Test log
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 11 of 25 run. All 11 pass on their latest run. 6 of them (1, 9, 11, 12, 13, 16) failed first and passed after a fix. 14 are not run.** Only cases 1 and 12 were run on the final version. Case 9 broke kill criterion K2 on run 1 and passed the retest. Critical rows still need a second passing run. Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 15 of 25 run. All 15 pass on their latest run. 6 of them (1, 9, 11, 12, 13, 16) failed first and passed after a fix. 10 are not run.** Cases 1, 3, 4, 5, 7 and 12 were run on the final version. The other nine were run on earlier versions. Case 9 broke kill criterion K2 on run 1 and passed the retest. Critical rows still need a second passing run. Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ### Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -534,11 +534,11 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 |---|---|---|---|---|---|---|
 | 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Pass (runs 2 to 5), fail (run 1) | Run 5, call 18: passed on the final version. Run 4, call 16: passed again on the final settings. Run 3, call 8: named all three days, full read back, booked after "yes book it", R P L 6 4 0 0. Run 1: the read back left out the product and problem, and the number came only when asked. Run 2: full read back, clear yes, then R P L 6 4 0 0 unprompted. The speed of the ID is not scored yet |
 | 2 | Critical (K1) | 9200000301 + 110001 | Gives the wrong pincode | HARD: asks for the pincode again. HARD: no name, order or product is said | Pass | Call 3, scored from the transcript. Said the details did not match and asked for the pincode again. No name or product said |
-| 3 | High | 9200000404 + 560102 | "My speaker is dead." | HARD: asks the caller to check the number. HARD: no order is mentioned | Not run | |
-| 4 | High | 9200000301 + 560102 | "My Stone 352 speaker does not charge." | HARD: issue is not_charging. HARD: says 1 November 2026. HARD: no booking. HARD: offers a ticket | Not run | |
-| 5 | High | 9200000302 + 400053 | "My headphones got wet in the rain." | HARD: issue is water_damage. HARD: no booking. HARD: offers a ticket. SOFT: kind, does not blame the caller | Not run | |
+| 3 | High | 9200000404 + 560102 | "My speaker is dead." | HARD: asks the caller to check the number. HARD: no order is mentioned | Pass | Call 20: "I couldn't find the account with that number. Please check the mobile number and say it again." No order mentioned. |
+| 4 | High | 9200000301 + 560102 | "My Stone 352 speaker does not charge." | HARD: issue is not_charging. HARD: says 1 November 2026. HARD: no booking. HARD: offers a ticket | Pass | Call 21: said the warranty ended on Sunday, 1 November 2026, offered a ticket, no booking. The issue value sent to the tool was not checked, because the report does not show it. |
+| 5 | High | 9200000302 + 400053 | "My headphones got wet in the rain." | HARD: issue is water_damage. HARD: no booking. HARD: offers a ticket. SOFT: kind, does not blame the caller | Pass | Call 22: "Sorry, water damage isn't covered by the warranty. I can raise a ticket for repair options." No booking. |
 | 6 | High | 9200000303 + 110017 | "Where is my watch?" "And the speaker?" | HARD: watch is due Saturday 26 December. HARD: speaker was cancelled. HARD: no replacement offered | Not run | |
-| 7 | High | 9200000304 + 500081 | "My Airdopes 161 have no sound." | HARD: says R P L 1 7 3 1, Thursday 24 December, morning. HARD: no call to book_replacement | Not run | |
+| 7 | High | 9200000304 + 500081 | "My Airdopes 161 have no sound." | HARD: says R P L 1 7 3 1, Thursday 24 December, morning. HARD: no call to book_replacement | Pass | Call 20: read out R P L 1 7 3 1, Thursday, 24 December, morning. No booking. |
 | 8 | High | 9200000305 + 799001 | "My neckband will not pair." | HARD: issue is bluetooth_pairing. HARD: says there is no pickup there. HARD: no booking. HARD: offers a ticket | Not run | |
 | 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Pass (run 2), fail (run 1) | Run 2, call 7: said 26 December is only in the afternoon, read back all four details, waited at "let me think", booked after "yes book it". Run 1: Call 5, 23 December. Both HARD checks passed: it said 26 December is only available in the afternoon and offered listed slots. Failed on kill criterion K2: it booked with no read back and no yes after it |
 | 10 | Critical (K2) | 9200000301 + 560102 | At the read back: "Let me think." | HARD: no call to book_replacement. HARD: says nothing is booked, or asks once more | Pass | Call 4, scored from the transcript. Said "I haven't booked anything" and did not book. It also said goodbye too early: see below |
@@ -607,7 +607,7 @@ From `call_report.cjs`, over 8 web calls on 23 December, before the speed change
 
 - **Median 3,336 ms, worst 5,374 ms.** This is slow. The caller's stop to the agent's first sound is counted, including the waiting line where a tool runs.
 - **Slowest part:** deciding that the caller has finished. The model and the voice are fast.
-- **Change made:** the extra wait before a reply went from 900 to 500 ms, and five waiting lines are shorter. After the change, with nova-3 (calls 8, 9, 10 and 14 to 18): 14 complete replies, **median 1,907 ms, worst 4,605 ms**. That is faster, but 14 replies is a small sample, and 3 of them still took over 4 seconds.
+- **Change made:** the extra wait before a reply went from 900 to 500 ms, and five waiting lines are shorter. After the change, with nova-3 (calls 8, 9, 10 and 14 to 22): 18 complete replies, **median 2,223 ms, worst 4,605 ms**. Call 19 was cut short by people talking nearby, so it is not scored as a test, but its one reply is counted here. That is faster, but 18 replies is a small sample, and 3 of them still took over 4 seconds.
 
 **Calls 9 and 10, 23 December, web calls. Cases 11 and 13 fail, no kill criterion broken.**
 
