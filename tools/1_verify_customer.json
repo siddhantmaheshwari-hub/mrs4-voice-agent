@@ -1,6 +1,6 @@
 {
   "name": "verify_customer",
-  "description": "Call this first, as soon as the caller has given both the mobile number and the delivery pincode. It checks who is calling and returns their orders. Share nothing about any order until it returns verified true.",
+  "description": "Never call this with only a mobile number. Call it only after the caller has said both the mobile number and all 6 digits of the pincode. If the pincode is missing, ask for it instead. Call this first, as soon as the caller has given both the mobile number and the delivery pincode. It checks who is calling and returns their orders. Share nothing about any order until it returns verified true.",
   "pre_call_message": "Thanks, let me pull that up.",
   "parameters": {
     "type": "object",
@@ -11,7 +11,7 @@
       },
       "pincode": {
         "type": "string",
-        "description": "6-digit delivery pincode the caller said, digits only, for example 560102."
+        "description": "The 6 digits the caller said in this call. If they have not said it yet, do not call this tool. 6-digit delivery pincode the caller said, digits only, for example 560102."
       }
     },
     "required": [
