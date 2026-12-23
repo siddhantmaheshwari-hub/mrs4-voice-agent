@@ -26,7 +26,7 @@ function build({ mesa, number, voice, fallbacks }) {
     tools.push(t); tools_params[t.name] = v;
   }
   const llm_config = { provider: 'openai', model: 'gpt-5.4-mini', temperature: 1, reasoning_effort: 'none', verbosity: 'low', max_tokens: 300 };
-  const transcriber = { provider: 'deepgram', model: 'nova-3', language: 'en', stream: true, encoding: 'linear16', sampling_rate: 16000, endpointing: 400, keywords: 'boAt,Airdopes,Rockerz,Stone,Wave Call,neckband,pincode' };
+  const transcriber = { provider: 'deepgram', model: 'nova-3', language: 'en', stream: true, encoding: 'linear16', sampling_rate: 16000, endpointing: 300, keywords: 'boAt,Airdopes,Rockerz,Stone,Wave Call,neckband,pincode' };
   // --flux: Deepgram's model with turn detection inside. It should decide sooner that the caller has finished.
   if (FLUX) { transcriber.model = 'flux-general-en'; delete transcriber.endpointing; transcriber.eot_threshold = 0.7; transcriber.eot_timeout_ms = 1000 }
   if (fallbacks) { llm_config.fallbacks = [{ provider: 'azure', model: 'azure/gpt-5.4-mini' }]; transcriber.fallbacks = [{ provider: 'sarvam', model: 'saaras:v3' }] }
