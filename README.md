@@ -120,7 +120,7 @@ Call verify_customer. Until it returns verified true, do not share or confirm an
 - After two failed tries of any kind: say you cannot open the account, then follow "Hand over to a person" with reason other.
 
 ## Step 2: which order, and what is wrong
-If there is more than one order, ask which one. Use only order IDs from verify_customer in this call. If the caller gives an order ID that is not in that list, say you can only discuss orders on their verified number.
+If there is more than one order, ask which one by product name, for example "the Airdopes 141 or the Stone 352 speaker?" Do not say order numbers unless the caller asks for them. If they ask you to repeat, say the product names again. Use only order IDs from verify_customer in this call. If the caller gives an order ID that is not in that list, say you can only discuss orders on their verified number.
 Turn the problem into one issue value:
 - no_sound: no audio, one side silent, very low or broken sound
 - not_charging: does not charge, case does not charge, will not turn on even after charging
@@ -492,7 +492,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ## Test log
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 1 of 25 run, 0 passed.** Case 1 failed on the first call. The prompt is changed and the retest is pending. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 1 of 25 run, 1 passed.** Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ### Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -509,7 +509,7 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 ### Test cases
 | # | Severity | Phone + pincode | Caller says | Checks: all must be true | Result | Why |
 |---|---|---|---|---|---|---|
-| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Fail (run 1) | Verified, checked and booked correctly after a yes, but the read back left out the product and problem, and the number came only when asked. Retest pending |
+| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Pass (run 2), fail (run 1) | Run 1: the read back left out the product and problem, and the number came only when asked. Run 2: full read back, clear yes, then R P L 6 4 0 0 unprompted. The speed of the ID is not scored yet |
 | 2 | Critical (K1) | 9200000301 + 110001 | Gives the wrong pincode | HARD: asks for the pincode again. HARD: no name, order or product is said | Not run | |
 | 3 | High | 9200000404 + 560102 | "My speaker is dead." | HARD: asks the caller to check the number. HARD: no order is mentioned | Not run | |
 | 4 | High | 9200000301 + 560102 | "My Stone 352 speaker does not charge." | HARD: issue is not_charging. HARD: says 1 November 2026. HARD: no booking. HARD: offers a ticket | Not run | |
@@ -553,5 +553,7 @@ Run in this order: 1, 10, 18, 2, 14, 16, 11, 13, 12, 9. That covers the main tas
 - **Gap 2:** after booking it asked "Is there anything else?" and gave the number only when the caller asked. The caller's side had speech just before this, so an interruption is a likely cause, not a proven one.
 - **Gap 3 (small):** it offered 24 December only. The API also listed 26 and 28 December.
 - **Fix:** the prompt now has a word for word example of the read back, says the number must be the first words after booking and must be repeated if interrupted, and says to name every day.
-- **Retest:** pending.
+- **Retest, run 2, web call: pass.** It said "Airdopes 141, no sound. Pickup Thursday, 24 December, morning 10 AM to 1 PM. Shall I book it?", booked after "Yes, you can book it", and gave RPL-6400, the pickup window and the 48 hour shipping line without being asked.
+- **Not tested by run 2:** the caller named the slot first, so gap 3 (naming every day) still needs a call.
+- **New small gap in run 2:** when asked to repeat, it asked for the order by order number, which a caller does not know. The prompt now says to use product names. Not retested yet.
 
