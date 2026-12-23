@@ -1,7 +1,7 @@
 {
   "name": "get_pickup_slots",
   "description": "Call this only after check_warranty returned eligible true and the caller said they want the replacement. It lists the only pickup dates and times you may offer.",
-  "pre_call_message": "Let me see when our courier can come.",
+  "pre_call_message": "Great, let me see when our courier can come by.",
   "parameters": {
     "type": "object",
     "properties": {

@@ -43,7 +43,7 @@ function build({ mesa, number, voice, fallbacks }) {
     agent_prompts: { task_1: { system_prompt: rd('prompt.md') } }
   };
 }
-const DEFAULT = { provider: 'elevenlabs', provider_config: { voice: 'Angelica', voice_id: 'IkSv4tkouLJ6kYsQA7XD', model: 'eleven_v4_turbo' }, stream: true, buffer_size: 250, audio_format: 'wav' };
+const DEFAULT = { provider: 'elevenlabs', provider_config: { voice: 'Angelica', voice_id: 'IkSv4tkouLJ6kYsQA7XD', model: 'eleven_v4_turbo', temperature: 0.5 }, stream: true, buffer_size: 250, audio_format: 'wav' };
 (async () => {
   if (DRY) {
     const b = build({ mesa: 'DUMMY', number: '+910000000000', voice: DEFAULT, fallbacks: true }), a = b.agent_config.tasks[0].tools_config.api_tools;
@@ -56,13 +56,16 @@ const DEFAULT = { provider: 'elevenlabs', provider_config: { voice: 'Angelica', 
   if (!mesa.startsWith('mesa-')) throw Error('That is not the class key.');
   if (number && !/^\+[1-9]\d{7,14}$/.test(number)) throw Error('Write the number with + and the country code.');
   const req = async (m, p, body) => { const r = await fetch(API + p, { method: m, headers: { Authorization: 'Bearer ' + bolna, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30000) }); return { status: r.status, body: await r.json().catch(() => ({})) } };
-  const old = await req('GET', '/v2/agent/' + PRACTICE);
+  // Keep the voice picked in the dashboard for this agent. For a new agent, reuse the one from my practice agent.
+  const saved = fs.existsSync(at('agent_id.txt')) ? rd('agent_id.txt') : '';
+  const old = await req('GET', '/v2/agent/' + (saved || PRACTICE));
   if (old.status === 401) throw Error('Bolna refused the API key.');
-  // Reuse the voice I already chose for my practice agent, on the current ElevenLabs model.
+  if (saved && old.status !== 200) throw Error('Could not read the current agent (' + old.status + '). Nothing was changed.');
+  // temperature 0.5 is the "natural" preset of Eleven v4 Turbo: 0 is creative, 1 is robust.
   const mine = ((old.body.agent_config || old.body).tasks || [])[0]?.tools_config?.synthesizer, voices = [];
-  if (mine?.provider === 'elevenlabs') { const n = clone(mine); n.provider_config.model = 'eleven_v4_turbo'; voices.push(n, mine) } else if (mine) voices.push(mine);
+  if (mine?.provider === 'elevenlabs') { const n = clone(mine); n.provider_config.model = 'eleven_v4_turbo'; n.provider_config.temperature = 0.5; voices.push(n, mine) } else if (mine) voices.push(mine);
   voices.push(DEFAULT);
-  let id = fs.existsSync(at('agent_id.txt')) ? rd('agent_id.txt') : '', done;
+  let id = saved, done;
   for (const voice of voices) { for (const fallbacks of [true, false]) {
     const r = await req(id ? 'PUT' : 'POST', '/v2/agent' + (id ? '/' + id : ''), build({ mesa, number, voice, fallbacks }));
     if (r.status < 300) { done = { voice, fallbacks }; id = id || r.body.agent_id; break }
@@ -73,7 +76,7 @@ const DEFAULT = { provider: 'elevenlabs', provider_config: { voice: 'Angelica', 
   fs.writeFileSync(at('agent_id.txt'), id + '\n');
   const g = await req('GET', '/v2/agent/' + id), t = (g.body.agent_config || g.body).tasks?.[0] || {}, c = t.tools_config || {};
   console.log(`\nSaved. Agent ID: ${id}`);
-  console.log(`Voice: ${done.voice.provider_config?.voice} (${done.voice.provider_config?.model}). Backup providers: ${done.fallbacks ? 'yes' : 'NO, Bolna refused them'}`);
+  console.log(`Voice: ${done.voice.provider_config?.voice} (${done.voice.provider_config?.model}, stability ${c.synthesizer?.provider_config?.temperature}). Backup providers: ${done.fallbacks ? 'yes' : 'NO, Bolna refused them'}`);
   console.log(`Tools saved: ${(c.api_tools?.tools || []).map(x => x.name).join(', ')}`);
   console.log(`Model ${c.llm_agent?.llm_config?.model}, endpointing ${c.transcriber?.endpointing}, silence ${t.task_config?.hangup_after_silence}, words to interrupt ${t.task_config?.number_of_words_for_interruption}, hangup prompt ${t.task_config?.call_cancellation_prompt ? 'saved' : 'NOT saved: paste hangup_prompt.md in the Agent tab'}`);
 })().catch(e => { console.error('ERROR: ' + e.message); process.exitCode = 1 });

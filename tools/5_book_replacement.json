@@ -1,7 +1,7 @@
 {
   "name": "book_replacement",
   "description": "Call this only after you read back the product, problem, date and time, asked \"Shall I book it?\", and the caller then gave a clear yes. Choosing a slot, maybe, let me think, or silence is not a yes. Call it one time only.",
-  "pre_call_message": "I am booking your replacement now.",
+  "pre_call_message": "Perfect, I'm booking that for you now.",
   "parameters": {
     "type": "object",
     "properties": {
