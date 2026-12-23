@@ -1,7 +1,7 @@
 {
   "name": "book_replacement",
   "description": "Never call this right after the caller picks a slot. First say the read back: product, problem, date and time window, ending with \"Shall I book it?\" Call this only when that read back was your last message and the caller then gave a clear yes. \"That is fine\" about a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
-  "pre_call_message": "Perfect, I'm booking that for you now.",
+  "pre_call_message": "Perfect, booking it now.",
   "parameters": {
     "type": "object",
     "properties": {

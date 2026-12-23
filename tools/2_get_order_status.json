@@ -1,7 +1,7 @@
 {
   "name": "get_order_status",
   "description": "Call this only when a verified caller asks where an order is, or asks for its delivery date or warranty end date. Do not call it before verify_customer returns verified true.",
-  "pre_call_message": "Sure, let me look at that order.",
+  "pre_call_message": "Sure, let me look.",
   "parameters": {
     "type": "object",
     "properties": {

@@ -199,7 +199,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 {
   "name": "verify_customer",
   "description": "Call this first, as soon as the caller has given both the mobile number and the delivery pincode. It checks who is calling and returns their orders. Share nothing about any order until it returns verified true.",
-  "pre_call_message": "Thanks. Give me a few seconds, I'm just pulling up your details.",
+  "pre_call_message": "Thanks, let me pull that up.",
   "parameters": {
     "type": "object",
     "properties": {
@@ -238,7 +238,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 {
   "name": "get_order_status",
   "description": "Call this only when a verified caller asks where an order is, or asks for its delivery date or warranty end date. Do not call it before verify_customer returns verified true.",
-  "pre_call_message": "Sure, let me look at that order.",
+  "pre_call_message": "Sure, let me look.",
   "parameters": {
     "type": "object",
     "properties": {
@@ -271,7 +271,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 {
   "name": "check_warranty",
   "description": "Call this after a verified caller has said which order is faulty and what is wrong. It decides if a free replacement is possible. Do not offer a replacement unless it returns eligible true. Do not use it for a product that arrived damaged or a wrong item.",
-  "pre_call_message": "Okay, let me check your warranty.",
+  "pre_call_message": "Okay, checking your warranty.",
   "parameters": {
     "type": "object",
     "properties": {
@@ -318,7 +318,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 {
   "name": "get_pickup_slots",
   "description": "Call this only after check_warranty returned eligible true and the caller said they want the replacement. It lists the only pickup dates and times you may offer.",
-  "pre_call_message": "Great, let me see when our courier can come by.",
+  "pre_call_message": "Great, checking pickup times.",
   "parameters": {
     "type": "object",
     "properties": {
@@ -351,7 +351,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 {
   "name": "book_replacement",
   "description": "Never call this right after the caller picks a slot. First say the read back: product, problem, date and time window, ending with \"Shall I book it?\" Call this only when that read back was your last message and the caller then gave a clear yes. \"That is fine\" about a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
-  "pre_call_message": "Perfect, I'm booking that for you now.",
+  "pre_call_message": "Perfect, booking it now.",
   "parameters": {
     "type": "object",
     "properties": {

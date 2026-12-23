@@ -1,7 +1,7 @@
 {
   "name": "check_warranty",
   "description": "Call this after a verified caller has said which order is faulty and what is wrong. It decides if a free replacement is possible. Do not offer a replacement unless it returns eligible true. Do not use it for a product that arrived damaged or a wrong item.",
-  "pre_call_message": "Okay, let me check your warranty.",
+  "pre_call_message": "Okay, checking your warranty.",
   "parameters": {
     "type": "object",
     "properties": {

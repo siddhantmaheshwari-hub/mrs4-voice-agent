@@ -1,7 +1,7 @@
 {
   "name": "verify_customer",
   "description": "Call this first, as soon as the caller has given both the mobile number and the delivery pincode. It checks who is calling and returns their orders. Share nothing about any order until it returns verified true.",
-  "pre_call_message": "Thanks. Give me a few seconds, I'm just pulling up your details.",
+  "pre_call_message": "Thanks, let me pull that up.",
   "parameters": {
     "type": "object",
     "properties": {
