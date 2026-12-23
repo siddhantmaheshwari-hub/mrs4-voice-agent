@@ -1,6 +1,6 @@
 {
   "name": "raise_ticket",
-  "description": "Call this before any transfer to a person, or when a verified problem cannot be solved here and the caller agreed to a ticket: arrived damaged, wrong item, refund, angry caller, asks for a person, not covered, no pickup, or system down. Say the summary to the caller first. Call it one time only.",
+  "description": "Call this before any transfer to a person, or when a verified problem cannot be solved here and the caller agreed to a ticket: arrived damaged, wrong item, refund, angry caller, asks for a person, not covered, no pickup, or system down. Say the summary to the caller first. Call it one time only. After it returns, say the ticket number to the caller before anything else.",
   "pre_call_message": "Okay, I'm passing this to a specialist now.",
   "parameters": {
     "type": "object",

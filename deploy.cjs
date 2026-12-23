@@ -3,7 +3,7 @@
 //   node deploy.cjs --dry    checks the request without keys and without sending it
 // It does not start any chat or call.
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f), rd = f => fs.readFileSync(at(f), 'utf8').trim();
-const DRY = process.argv.includes('--dry'), API = 'https://api.bolna.ai', PRACTICE = '2d95f752-d695-4425-88fd-1547562365dc';
+const DRY = process.argv.includes('--dry'), FLUX = process.argv.includes('--flux'), API = 'https://api.bolna.ai', PRACTICE = '2d95f752-d695-4425-88fd-1547562365dc';
 const clone = x => JSON.parse(JSON.stringify(x));
 function ask(q, hidden) {
   return new Promise(ok => {
@@ -27,6 +27,8 @@ function build({ mesa, number, voice, fallbacks }) {
   }
   const llm_config = { provider: 'openai', model: 'gpt-5.4-mini', temperature: 1, reasoning_effort: 'none', verbosity: 'low', max_tokens: 300 };
   const transcriber = { provider: 'deepgram', model: 'nova-3', language: 'en', stream: true, encoding: 'linear16', sampling_rate: 16000, endpointing: 400, keywords: 'boAt,Airdopes,Rockerz,Stone,Wave Call,neckband,pincode' };
+  // --flux: Deepgram's model with turn detection inside. It should decide sooner that the caller has finished.
+  if (FLUX) { transcriber.model = 'flux-general-en'; delete transcriber.endpointing; transcriber.eot_threshold = 0.7; transcriber.eot_timeout_ms = 1000 }
   if (fallbacks) { llm_config.fallbacks = [{ provider: 'azure', model: 'azure/gpt-5.4-mini' }]; transcriber.fallbacks = [{ provider: 'sarvam', model: 'saaras:v3' }] }
   return {
     agent_config: {
@@ -78,5 +80,5 @@ const DEFAULT = { provider: 'elevenlabs', provider_config: { voice: 'Angelica', 
   console.log(`\nSaved. Agent ID: ${id}`);
   console.log(`Voice: ${done.voice.provider_config?.voice} (${done.voice.provider_config?.model}, stability ${c.synthesizer?.provider_config?.temperature}). Backup providers: ${done.fallbacks ? 'yes' : 'NO, Bolna refused them'}`);
   console.log(`Tools saved: ${(c.api_tools?.tools || []).map(x => x.name).join(', ')}`);
-  console.log(`Model ${c.llm_agent?.llm_config?.model}, endpointing ${c.transcriber?.endpointing}, silence ${t.task_config?.hangup_after_silence}, words to interrupt ${t.task_config?.number_of_words_for_interruption}, hangup prompt ${t.task_config?.call_cancellation_prompt ? 'saved' : 'NOT saved: paste hangup_prompt.md in the Agent tab'}`);
+  console.log(`Model ${c.llm_agent?.llm_config?.model}, listening ${c.transcriber?.model}, endpointing ${c.transcriber?.endpointing}, silence ${t.task_config?.hangup_after_silence}, words to interrupt ${t.task_config?.number_of_words_for_interruption}, hangup prompt ${t.task_config?.call_cancellation_prompt ? 'saved' : 'NOT saved: paste hangup_prompt.md in the Agent tab'}`);
 })().catch(e => { console.error('ERROR: ' + e.message); process.exitCode = 1 });

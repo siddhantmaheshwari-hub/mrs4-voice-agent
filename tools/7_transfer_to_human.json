@@ -1,6 +1,6 @@
 {
   "name": "transfer_to_human",
-  "description": "Transfers the call to a human specialist. Use it only after raise_ticket succeeded and you read out the ticket number, for: arrived damaged, wrong item, refund, angry caller, caller asks for a person, or verification failed twice. Use it without a ticket only if raise_ticket failed or the caller refuses to give a number.",
+  "description": "Never call this in the same turn as raise_ticket. First read out the ticket number and ask \"Shall I connect you to a specialist now?\" Call this only after the caller answers yes. Transfers the call to a human specialist. Use it only after raise_ticket succeeded and you read out the ticket number, for: arrived damaged, wrong item, refund, angry caller, caller asks for a person, or verification failed twice. Use it without a ticket only if raise_ticket failed or the caller refuses to give a number.",
   "pre_call_message": "I'm connecting you to a specialist now. Stay on the line.",
   "parameters": {
     "type": "object",
