@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warranty replacement voice agent: test call</title>
-<meta name="description" content="Call Tara, an AI voice agent that checks a warranty and books a free replacement pickup.">
+<title>Tara, boAt's AI support assistant (student case study)</title>
+<meta name="description" content="Student case study: talk to Tara, an AI voice assistant for boAt warranty and replacement calls.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -38,10 +38,13 @@ h2{font:700 clamp(44px,6vw,84px)/.9 var(--disp);letter-spacing:-.02em;text-trans
 .steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:18px}
 .steps li::before{content:counter(s);font:700 64px/1 var(--disp);display:block;margin-bottom:14px}
 .steps strong{display:block;font-size:20px;font-weight:600;margin-bottom:4px}
-.pick{background:var(--paper)}
+.alt{background:var(--paper)}.pick{background:var(--white)}.card{border:1px solid var(--line);border-top:0}
+.bt{text-transform:none}
+.jobs{list-style:none;margin:0;padding:18px 26px 24px;display:grid;gap:9px;font-weight:600}.jobs li{padding-left:28px;position:relative}.jobs li::before{content:"";position:absolute;left:3px;top:.3em;width:7px;height:13px;border:solid var(--sea);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.prob{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,64px);margin-top:44px}.prob h3{font-size:20px;font-weight:600;margin-bottom:6px;border-top:2px solid var(--ink);padding-top:16px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
 .card{background:var(--white);padding:0 26px 28px;display:flex;flex-direction:column}
-.tag{margin:0 -26px 26px;padding:13px 26px;color:var(--white);background:var(--c);font-weight:600}
+.tag{margin:0 -27px 26px;padding:13px 26px;color:var(--white);background:var(--c);font-weight:600}
 .ok{--c:var(--sea)}.no{--c:var(--stop)}.open{--c:var(--ink)}
 .card dt{color:var(--mut);font-size:15px}.card dd{font:700 46px/1.05 var(--disp);margin-bottom:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .say{border-top:1px solid var(--line);padding-top:16px;font-size:20px;font-weight:600;line-height:1.35}.say span{display:block;color:var(--mut);font-size:15px;font-weight:400;margin-bottom:2px}
@@ -49,31 +52,37 @@ h2{font:700 clamp(44px,6vw,84px)/.9 var(--disp);letter-spacing:-.02em;text-trans
 .help{background:var(--ink);color:var(--white);padding-bottom:190px}
 .help .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);margin-top:36px}.help h3{font-size:20px;font-weight:600;margin-bottom:6px}.help p{color:#c9d6de}
 .note{border-top:1px solid #35505f;margin-top:56px;padding-top:20px;font-size:15px}
-@media(max-width:900px){.heroGrid,.steps,.cards,.help .two{grid-template-columns:1fr}.steps li{display:grid;grid-template-columns:52px 1fr}.steps li::before{font-size:52px;margin:0}.label{max-width:360px;margin-top:8px}.strip .wrap{gap:2px 22px}}
+@media(max-width:900px){.heroGrid,.steps,.cards,.prob,.help .two{grid-template-columns:1fr}.steps li{display:grid;grid-template-columns:52px 1fr}.steps li::before{font-size:52px;margin:0}.label{max-width:360px;margin-top:8px}.strip .wrap{gap:2px 22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.label{animation:none}.cta{transition:none}}
 </style>
 </head>
 <body>
-<div class="strip"><div class="wrap"><span>Tara is an AI assistant</span><span>Mock data only</span><span>Calls may be recorded</span></div></div>
+<div class="strip"><div class="wrap"><span>Student case study, not an official boAt page</span><span>Mock data only</span><span>Calls may be recorded</span></div></div>
 <header class="hero"><div class="wrap">
 <div class="bar"><b>Tara</b><nav aria-label="Project links"><a href="https://docs.google.com/presentation/d/15jwqj4FRm4CcOWaP2jtDAclEY01UkFF3ToRx0ILU-t8/edit?usp=sharing">Pitch deck</a><a href="https://github.com/siddhantmaheshwari-hub/mrs4-voice-agent">GitHub</a></nav></div>
 <div class="heroGrid">
-<div><h1>Faulty product, replaced in one call</h1>
-<p class="lead">Tell Tara what is wrong. She checks the warranty and books a free pickup, or raises a ticket for a person.</p>
-<a class="cta" href="#customers">Pick a test customer</a></div>
-<div class="label" role="img" aria-label="Pickup label: replacement R P L 6 4 0 0, Airdopes 141, no sound, Thursday 24 December, 10 AM to 1 PM">
-<div class="top"><p>Replacement pickup <span>Under warranty</span></p><svg viewBox="0 0 288 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v60h-2zM7 0h2v60h-2zM11 0h5v60h-5zM18 0h5v60h-5zM25 0h2v60h-2zM29 0h5v60h-5zM36 0h2v60h-2zM40 0h2v60h-2zM44 0h5v60h-5zM54 0h2v60h-2zM58 0h2v60h-2zM62 0h5v60h-5zM69 0h5v60h-5zM76 0h2v60h-2zM83 0h2v60h-2zM87 0h2v60h-2zM91 0h5v60h-5zM98 0h2v60h-2zM102 0h2v60h-2zM109 0h5v60h-5zM116 0h2v60h-2zM123 0h2v60h-2zM127 0h2v60h-2zM131 0h5v60h-5zM138 0h5v60h-5zM145 0h2v60h-2zM149 0h5v60h-5zM159 0h5v60h-5zM166 0h2v60h-2zM170 0h2v60h-2zM174 0h2v60h-2zM178 0h2v60h-2zM185 0h5v60h-5zM192 0h2v60h-2zM196 0h5v60h-5zM203 0h2v60h-2zM207 0h2v60h-2zM214 0h5v60h-5zM221 0h5v60h-5zM228 0h2v60h-2zM232 0h2v60h-2zM236 0h2v60h-2zM243 0h5v60h-5zM250 0h5v60h-5zM257 0h2v60h-2zM261 0h2v60h-2zM268 0h2v60h-2zM272 0h5v60h-5zM279 0h5v60h-5zM286 0h2v60h-2z"/></svg><div class="rpl">RPL6400</div></div>
-<dl><dt>Product</dt><dd>Airdopes 141</dd><dt>Problem</dt><dd>No sound</dd><dt>Pickup</dt><dd>Thursday, 24 December</dd><dt>Time</dt><dd>10 AM to 1 PM</dd></dl>
+<div><h1><span class="bt">boAt's</span> AI support assistant</h1>
+<p class="lead">Meet Tara. She answers warranty calls, checks if a product is covered, and books a free replacement pickup in one call.</p>
+<a class="cta" href="#customers">Choose a test caller</a></div>
+<div class="label">
+<div class="top"><p>Voice assistant <span>Warranty support</span></p><svg viewBox="0 0 172 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v60h-2zM7 0h2v60h-2zM11 0h5v60h-5zM18 0h5v60h-5zM25 0h2v60h-2zM29 0h2v60h-2zM33 0h2v60h-2zM37 0h5v60h-5zM44 0h5v60h-5zM54 0h2v60h-2zM58 0h5v60h-5zM65 0h2v60h-2zM69 0h2v60h-2zM76 0h2v60h-2zM80 0h5v60h-5zM87 0h5v60h-5zM94 0h2v60h-2zM98 0h2v60h-2zM102 0h5v60h-5zM112 0h2v60h-2zM116 0h5v60h-5zM123 0h2v60h-2zM127 0h2v60h-2zM134 0h2v60h-2zM138 0h5v60h-5zM145 0h2v60h-2zM152 0h2v60h-2zM156 0h5v60h-5zM163 0h5v60h-5zM170 0h2v60h-2z"/></svg><div class="rpl">TARA</div></div>
+<ul class="jobs"><li>Checks who is calling</li><li>Checks the warranty</li><li>Books a free pickup</li><li>Brings in a person when needed</li></ul>
 </div></div>
 </div></header>
 <main>
-<section><div class="wrap"><h2>How to call</h2><p class="sub">The call happens in this browser. Your phone will not ring.</p>
+<section><div class="wrap"><h2>The problem we are solving</h2><p class="sub">Replace a faulty product in one call.</p>
+<div class="prob">
+<div><h3>What callers want</h3><p>A working product, fast, without a long wait.</p></div>
+<div><h3>What slows it down</h3><p>A person repeats the same checks on every call: who is calling, which order, is it under warranty, and when can a courier come.</p></div>
+<div><h3>How each call should end</h3><p>With a replacement number and a pickup slot, or a ticket number and a callback time.</p></div>
+</div></div></section>
+<section class="alt"><div class="wrap"><h2>Talk to Tara</h2><p class="sub">The call happens in this browser. Your phone will not ring.</p>
 <ol class="steps">
 <li><div><strong>Press Start a test call</strong>It is at the bottom of the screen. Allow the microphone.</div></li>
 <li><div><strong>Let Tara speak first</strong>Then say a mobile number and pincode from below, one digit at a time.</div></li>
 <li><div><strong>Say the problem</strong>Answer her questions. She books only after you say yes.</div></li>
 </ol></div></section>
-<section class="pick" id="customers"><div class="wrap"><h2>Pick a test customer</h2><p class="sub">Each one shows a different result, so you know what a correct call sounds like.</p>
+<section class="pick" id="customers"><div class="wrap"><h2>Choose a test caller</h2><p class="sub">Each caller leads to a different result, so you can hear how Tara handles it.</p>
 <div class="cards">
 <article class="card ok">
 <p class="tag">Covered</p>
