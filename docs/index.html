@@ -4,24 +4,35 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warranty replacement voice agent: test call</title>
 <style>
-body{margin:0;font:17px/1.55 system-ui,"Segoe UI",sans-serif;color:#171a21;background:#fff}
-main{max-width:640px;margin:0 auto;padding:56px 20px 160px}
-h1{font-size:30px;line-height:1.2;margin:0 0 12px}h2{font-size:18px;margin:36px 0 8px}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #dfe2e8}
-.note{color:#5a6170;font-size:14px}
+body{margin:0;font:17px/1.55 system-ui,"Segoe UI",sans-serif;color:#0f2b3d;background:#eff4f7;border-top:12px solid #f2b705}
+main{max-width:680px;margin:0 auto;padding:44px 20px 170px}
+h1{font-size:32px;line-height:1.2;margin:0 0 12px}h2{font-size:18px;margin:32px 0 8px}
+ol{padding-left:22px;margin:0}li{margin:4px 0}
+.box{background:#fff;padding:6px 18px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #c5d2da}tr:last-child td{border-bottom:0}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:#4f6473;font-size:14px}
+@media(max-width:560px){tr:first-child{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid #c5d2da}tr:last-child{border-bottom:0}td{display:block;border:0;padding:2px 0}td.num{display:inline-block;margin-right:14px;font-weight:600}td:nth-child(3)::before{content:"Say: "}td:nth-child(4)::before{content:"Expect: "}td:nth-child(3)::before,td:nth-child(4)::before{color:#4f6473}}
 </style>
 </head>
 <body>
 <main>
 <h1>Call the warranty replacement agent</h1>
-<p>Press the microphone button, allow the microphone, and say what is wrong with your product. A headset works best.</p>
+<p>Tara is an AI assistant. The call happens in this browser, so your phone will not ring. Calls may be recorded.</p>
+<ol>
+<li>Press <strong>Start a test call</strong> at the bottom of this page and allow the microphone.</li>
+<li>Let Tara speak first. Then give a mobile number and pincode from the table, one digit at a time.</li>
+<li>Say the problem, and answer her questions.</li>
+</ol>
 <h2>Test customers</h2>
-<table>
-<tr><th>Mobile</th><th>Pincode</th><th>Say</th></tr>
-<tr><td>9200000301</td><td>560102</td><td>My Airdopes have no sound</td></tr>
-<tr><td>9200000302</td><td>400053</td><td>My headphones got wet</td></tr>
-<tr><td>9200000304</td><td>500081</td><td>My Airdopes 161 have no sound</td></tr>
-</table>
+<div class="box"><table>
+<tr><th>Mobile</th><th>Pincode</th><th>Say</th><th>What should happen</th></tr>
+<tr><td class="num">9200000301</td><td class="num">560102</td><td>My Airdopes have no sound</td><td>Covered. She offers a pickup and books only after your yes</td></tr>
+<tr><td class="num">9200000302</td><td class="num">400053</td><td>My headphones got wet</td><td>Not covered. She offers a ticket</td></tr>
+<tr><td class="num">9200000304</td><td class="num">500081</td><td>My Airdopes 161 have no sound</td><td>Already open. She reads the number and does not book again</td></tr>
+</table></div>
+<h2>If it does not work</h2>
+<p>No button? Wait a few seconds, reload, and turn off any ad blocker for this page. No sound? Allow the microphone and use earphones in a quiet place.</p>
 <p class="note">Student case study for Mesa School. Mock data. Not affiliated with or endorsed by boAt. Please do not share real personal details.</p>
 </main>
 <!-- The public key (pk_...) is made for web pages and can only start calls from this site. The secret API key never goes here. -->

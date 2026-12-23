@@ -8,8 +8,8 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 |---|---|
 | Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
 | Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
-| Pitch deck | FILL |
-| Agent pass rate | FILL of 25 test cases |
+| Pitch deck | [Google Slides](https://docs.google.com/presentation/d/15jwqj4FRm4CcOWaP2jtDAclEY01UkFF3ToRx0ILU-t8/edit?usp=sharing) |
+| Agent pass rate | 1 passed, 1 of 25 cases run so far |
 | Latency per turn | median FILL ms, worst FILL ms |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 
@@ -80,6 +80,18 @@ You need Node 20 or later. There is nothing to install.
 - **Picking a slot is not a yes.** The agent reads everything back and books only on the next clear yes.
 - **Writes are never repeated.** The first request may have worked.
 - **"Damaged" gets one more question.** Arrived damaged goes to a person. Damaged later is a warranty check.
+
+## What the agent does, and what stays with a person
+The agent does the checking. A person keeps every decision that needs judgement.
+
+| The agent does | A person decides |
+|---|---|
+| Checks the caller, the order and the warranty | Refunds |
+| Offers the listed pickup slots | Products that arrived damaged, and wrong items |
+| Books a free replacement, after the caller says yes | Angry callers, and anyone who asks for a person |
+| Raises a ticket with a summary | Callers who fail verification twice |
+
+**Left out on purpose:** promising a refund, booking without a yes, repeating a failed booking, sharing an order before verification, and giving repair steps.
 
 ## Known limits
 - **No Telegram or email.** The sandbox has no notify endpoint. The action outside the call is `raise_ticket`: it creates a ticket for a specialist, who calls back within 4 hours. The instructor confirmed this is enough.
