@@ -6,8 +6,8 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 
 | | |
 |---|---|
-| Bolna agent ID | FILL |
-| Call link | FILL |
+| Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
+| Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
 | Pitch deck | FILL |
 | Agent pass rate | FILL of 25 test cases |
 | Latency per turn | median FILL ms, worst FILL ms |
@@ -82,7 +82,7 @@ You need Node 20 or later. There is nothing to install.
 - **"Damaged" gets one more question.** Arrived damaged goes to a person. Damaged later is a warranty check.
 
 ## Known limits
-- **No message outside the call.** The sandbox has no notify endpoint, so the agent does not send the replacement number by Telegram or email.
+- **No Telegram or email.** The sandbox has no notify endpoint. The action outside the call is `raise_ticket`: it creates a ticket for a specialist, who calls back within 4 hours. The instructor confirmed this is enough.
 - **Transfer needs a phone call.** Bolna cannot transfer a web call. There, the ticket and its callback time are the handoff.
 - **The API does not enforce verification.** Order status and warranty answer for any order ID. The agent refuses orders that are not on the verified number, but a real system must check this on the server.
 - **The sandbox saves nothing.** A booked replacement is not there on the next call.

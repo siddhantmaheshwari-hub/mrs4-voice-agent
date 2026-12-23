@@ -28,6 +28,6 @@ Sandbox API alone, 24 checks on 23 December 2026: about 0.35 s for a normal call
 - **Pilot:** 4 weeks, warranty calls only. Go if 70% or more finish without a person, and there are zero bookings without a clear yes.
 
 ## Limits
-- It does not send the replacement number by Telegram or email: the sandbox has no notify endpoint.
+- It does not send the replacement number by Telegram or email: the sandbox has no notify endpoint. Its action outside the call is a ticket with a specialist callback.
 - It cannot transfer a web call, only a phone call. On the web, the ticket is the handoff.
 - The API answers for any order ID, so the check on whose order it is lives only in the prompt. A real system must also enforce it on the server.
