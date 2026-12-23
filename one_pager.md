@@ -5,17 +5,13 @@
 **What the agent does.** It does those checks in one call and books a free replacement pickup, or gives a ticket number and connects a person.
 
 ## Latency per turn (Bolna Call History)
-
-**These are example values, not my results.** FILL: use real numbers and set `example_values` to false.
 | Turns measured | Median | Worst |
 |---|---|---|
-| 5 | 1000 ms | 1400 ms |
-Slowest step: FILL. One change I made: FILL. Before FILL ms, after FILL ms.
+| 27 | 3336 ms | 5374 ms |
+Slowest step: deciding that the caller has finished speaking. One change I made: the extra wait before a reply went from 900 to 500 ms, with shorter waiting lines. Before: median 3,336 ms. After: FILL ms.
 Sandbox API alone, 24 checks on 23 December 2026: about 0.35 s for a normal call, 4.8 s for the slow test record.
 
 ## Cost per call
-
-**These are example values, not my results.** FILL: use real numbers and set `example_values` to false.
 | | |
 |---|---|
 | One call: $0.06 × ₹91 × 3 min | ₹16.4 |

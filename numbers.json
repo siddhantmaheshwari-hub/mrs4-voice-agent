@@ -1,11 +1,11 @@
 {
-  "_help": "Costs are my real assumptions, with sources in templates/one_pager.template.md. latency_ms is still example data: replace it with one number per turn from Bolna Call History, then set example_values to false.",
-  "example_values": true,
+  "_help": "Costs are my assumptions, with sources in templates/one_pager.template.md. latency_ms is real: one number per complete turn from call_report.cjs, 8 web calls on 23 December, before the speed change.",
+  "example_values": false,
   "bolna_usd_per_minute": 0.06,
   "inr_per_usd": 91,
   "minutes_per_call": 3,
   "share_resolved": 0.7,
   "human_cost_per_call_inr": 55,
   "calls_per_month": 10000,
-  "latency_ms": [900, 1100, 1000, 1400, 950]
+  "latency_ms": [2146, 4636, 2111, 2208, 4543, 4177, 2956, 3559, 3367, 3386, 2935, 2779, 4427, 3336, 5374, 4160, 3339, 2776, 3990, 3867, 1767, 2375, 1789, 3005, 2568, 1991, 3376]
 }
