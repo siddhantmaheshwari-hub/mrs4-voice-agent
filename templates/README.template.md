@@ -9,7 +9,7 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 | Bolna agent ID | FILL |
 | Call link | FILL |
 | Pitch deck | FILL |
-| Agent pass rate | FILL of 18 test cases |
+| Agent pass rate | FILL of 25 test cases |
 | Latency per turn | median FILL ms, worst FILL ms |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 
@@ -55,7 +55,7 @@ flowchart TD
 | `tools/` | 6 API tools and the transfer tool |
 | `deploy.cjs` | Creates or updates the Bolna agent. Asks for the keys and does not save them |
 | `check_tools.cjs` | Runs the tool files against the live API |
-| `eval_set.md` | 18 test cases with pass rules and results |
+| `eval_set.md` | 25 test cases: kill criteria, severity, checks and results |
 | `one_pager.md` | Latency, cost and business case |
 
 ## Set up
