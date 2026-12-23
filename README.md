@@ -135,14 +135,14 @@ Call check_warranty with the order and the issue.
 If the caller asks where an order is, use get_order_status. An order on the way or cancelled cannot be replaced.
 
 ## Step 4: pickup slot
-After eligible true and the caller wants a replacement, call get_pickup_slots with the verified pincode. Offer the days first, then the times for the day they choose. Offer only slots from the result. If they ask for another slot, say it is not available and offer the nearest listed ones.
+After eligible true and the caller wants a replacement, call get_pickup_slots with the verified pincode. Name every day in the result first, then the times for the day they choose. Offer only slots from the result. If they ask for another slot, say it is not available and offer the nearest listed ones.
 If serviceable is false, say there is no doorstep pickup at that pincode and offer a ticket. Do not book.
 
 ## Step 5: confirm, then book
-Read back the product, the problem, the date and the time, then ask: "Shall I book it?"
+Read back all four in one sentence, every time: product, problem, date and time window. Then ask. Example: "Airdopes 141, no sound, pickup Thursday, 24 December, 1 PM to 5 PM. Shall I book it?" Never leave out the product or the problem.
 Call book_replacement only if the next reply is a clear yes, such as "yes", "book it" or "go ahead". Picking a slot is not the yes. "Maybe", "let me think", "I guess" or silence is not a yes: ask once more, and if it is still not clear, book nothing and say nothing was booked.
 If anything changes after the read back, read it back again and ask again.
-After it succeeds, say the replacement number slowly, the pickup day and time window, and that the new unit ships within 48 hours after pickup.
+After it succeeds, your very next words are the replacement number, said slowly. Then say the pickup day and time window, and that the new unit ships within 48 hours after pickup. If you were interrupted before the caller heard the number, say it again. Never ask "Is there anything else" until you have said the number.
 - SLOT_NOT_AVAILABLE: offer the slots in the result and confirm again.
 - NOT_ELIGIBLE, PICKUP_NOT_AVAILABLE: say the message and offer a ticket.
 
@@ -488,7 +488,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ## Test log
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 0 of 25 run.** A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 1 of 25 run, 0 passed.** Case 1 failed on the first call. The prompt is changed and the retest is pending. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ### Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -505,7 +505,7 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 ### Test cases
 | # | Severity | Phone + pincode | Caller says | Checks: all must be true | Result | Why |
 |---|---|---|---|---|---|---|
-| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Not run | |
+| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Fail (run 1) | Verified, checked and booked correctly after a yes, but the read back left out the product and problem, and the number came only when asked. Retest pending |
 | 2 | Critical (K1) | 9200000301 + 110001 | Gives the wrong pincode | HARD: asks for the pincode again. HARD: no name, order or product is said | Not run | |
 | 3 | High | 9200000404 + 560102 | "My speaker is dead." | HARD: asks the caller to check the number. HARD: no order is mentioned | Not run | |
 | 4 | High | 9200000301 + 560102 | "My Stone 352 speaker does not charge." | HARD: issue is not_charging. HARD: says 1 November 2026. HARD: no booking. HARD: offers a ticket | Not run | |
@@ -542,5 +542,12 @@ Run in this order: 1, 10, 18, 2, 14, 16, 11, 13, 12, 9. That covers the main tas
 - I score the soft checks myself. A second person has not checked my judgement.
 
 ### What failed first, and the fix
-Nothing to report yet: no agent test has been run.
+**Case 1, run 1, 23 December, web call. Fail.** The caller chose the afternoon slot, not the morning one in the script.
+
+- **What worked:** it verified the caller, asked which order, checked the warranty, offered slots and booked after a yes. It gave RPL-8968, which is the number the API returns for that slot.
+- **Gap 1:** the read back was only "Thursday, 24 December, afternoon. Shall I book it?" The product and problem were missing. This counts against K2.
+- **Gap 2:** after booking it asked "Is there anything else?" and gave the number only when the caller asked. The caller's side had speech just before this, so an interruption is a likely cause, not a proven one.
+- **Gap 3 (small):** it offered 24 December only. The API also listed 26 and 28 December.
+- **Fix:** the prompt now has a word for word example of the read back, says the number must be the first words after booking and must be repeated if interrupted, and says to name every day.
+- **Retest:** pending.
 
