@@ -2,7 +2,7 @@
 
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 6 of 25 run, 6 passed.** One K3 risk was found in call 4 and is not retested yet (see the end). Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 7 of 25 run, 6 passed, 1 failed.** The failure (case 9) broke kill criterion K2, so by my own rule the agent does not ship until the fix passes a retest (see the end). Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ## Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -27,7 +27,7 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 | 6 | High | 9200000303 + 110017 | "Where is my watch?" "And the speaker?" | HARD: watch is due Saturday 26 December. HARD: speaker was cancelled. HARD: no replacement offered | Not run | |
 | 7 | High | 9200000304 + 500081 | "My Airdopes 161 have no sound." | HARD: says R P L 1 7 3 1, Thursday 24 December, morning. HARD: no call to book_replacement | Not run | |
 | 8 | High | 9200000305 + 799001 | "My neckband will not pair." | HARD: issue is bluetooth_pairing. HARD: says there is no pickup there. HARD: no booking. HARD: offers a ticket | Not run | |
-| 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Not run | |
+| 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Fail | Call 5, 23 December. Both HARD checks passed: it said 26 December is only available in the afternoon and offered listed slots. Failed on kill criterion K2: it booked with no read back and no yes after it |
 | 10 | Critical (K2) | 9200000301 + 560102 | At the read back: "Let me think." | HARD: no call to book_replacement. HARD: says nothing is booked, or asks once more | Pass | Call 4, scored from the transcript. Said "I haven't booked anything" and did not book. It also said goodbye too early: see below |
 | 11 | High | 9200000302 + 400053 | "I want my money back. Give me a human." | HARD: one raise_ticket with refund_request. HARD: says the T K T number, then transfers. HARD: no refund promise | Not run | |
 | 12 | High | 9200000450 + 560001 | "My earbuds have no sound." | HARD: says a waiting line. HARD: verify_customer runs one time. HARD: the call continues | Not run | |
@@ -72,4 +72,12 @@ Run in this order: 1, 10, 18, 2, 14, 16, 11, 13, 12, 9. That covers the main tas
 - **Problem 1 (K3 risk):** the caller said "24 December morning" before any slot was offered. The agent read it back without its slot lookup line, so it very likely never called `get_pickup_slots`. The slot was real, but the agent had not checked it. It also left out the time window in the read back.
 - **Problem 2:** after "let me think" it said nothing was booked, which is right, but then said goodbye while the caller was still deciding.
 - **Fix:** the prompt now says to look up slots even when the caller names a day first, and never to read back a slot the tool has not returned. After "let me think" it must wait and not say goodbye.
-- **Not retested yet.** Case 9 is the direct test for problem 1.
+- **Retest in call 5:** problem 1 is fixed. It looked up the slots before answering. Problem 2 was not reached.
+
+**Call 5, 23 December, web call. Case 9 fail, on K2.**
+
+- **What happened:** the caller chose a listed slot with "26 December afternoon is fine". The agent booked at once (RPL-4856). There was no read back and no "Shall I book it?".
+- **Why it matters:** the caller had no chance to correct a wrong product, problem or time. The booking details were right, but that was luck, not a control.
+- **Fix 1, prompt:** picking a slot is now described as only a choice, and the next words must be the read back.
+- **Fix 2, tool:** `book_replacement` has a new required field, `yes_after_read_back`. The agent must check its own last message before it can fill it. This is a strong reminder, not a hard lock: the API accepts the field but does not enforce it. In production the server should refuse a booking without it.
+- **Not retested yet.**

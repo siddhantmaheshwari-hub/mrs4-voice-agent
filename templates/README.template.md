@@ -9,7 +9,7 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 | Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
 | Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
 | Pitch deck | [Google Slides](https://docs.google.com/presentation/d/15jwqj4FRm4CcOWaP2jtDAclEY01UkFF3ToRx0ILU-t8/edit?usp=sharing) |
-| Agent pass rate | 6 passed, 6 of 25 cases run so far |
+| Agent pass rate | 6 passed, 1 failed, 7 of 25 cases run so far. The fix is not retested yet |
 | Latency per turn | median FILL ms, worst FILL ms |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 

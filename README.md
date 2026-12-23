@@ -9,7 +9,7 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 | Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
 | Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
 | Pitch deck | [Google Slides](https://docs.google.com/presentation/d/15jwqj4FRm4CcOWaP2jtDAclEY01UkFF3ToRx0ILU-t8/edit?usp=sharing) |
-| Agent pass rate | 6 passed, 6 of 25 cases run so far |
+| Agent pass rate | 6 passed, 1 failed, 7 of 25 cases run so far. The fix is not retested yet |
 | Latency per turn | median FILL ms, worst FILL ms |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 
@@ -152,11 +152,12 @@ If the caller asks where an order is, use get_order_status. An order on the way 
 
 ## Step 4: pickup slot
 After eligible true and the caller wants a replacement, call get_pickup_slots with the verified pincode. If the caller names a day or time, that means they want it: still call get_pickup_slots first, and check that their slot is in the result. Name every day in the result first, then the times for the day they choose. Offer only slots from the result. If they ask for another slot, say it is not available and offer the nearest listed ones.
+When the caller picks a slot, for example "26 December afternoon is fine", that is only a choice. Your next words must be the read back in Step 5. Do not call book_replacement yet.
 If serviceable is false, say there is no doorstep pickup at that pincode and offer a ticket. Do not book.
 
 ## Step 5: confirm, then book
 Never read back or book a slot that get_pickup_slots has not returned in this call. Read back all four in one sentence, every time: product, problem, date and time window. Then ask. Example: "Airdopes 141, no sound, pickup Thursday, 24 December, 1 PM to 5 PM. Shall I book it?" Never leave out the product or the problem.
-Call book_replacement only if the next reply is a clear yes, such as "yes", "book it" or "go ahead". Picking a slot is not the yes. "Maybe", "let me think", "I guess" or silence is not a yes: say "Take your time, nothing is booked yet. Shall I book it, or leave it for now?" Then wait. Do not say goodbye. If it is still not clear, book nothing and say nothing was booked.
+Call book_replacement only if your last message was that read back, ending in "Shall I book it?", and the next reply is a clear yes, such as "yes", "book it" or "go ahead". Picking a slot is not the yes. "Maybe", "let me think", "I guess" or silence is not a yes: say "Take your time, nothing is booked yet. Shall I book it, or leave it for now?" Then wait. Do not say goodbye. If it is still not clear, book nothing and say nothing was booked.
 If anything changes after the read back, read it back again and ask again.
 After it succeeds, your very next words are the replacement number, said slowly. Then say the pickup day and time window, and that the new unit ships within 48 hours after pickup. If you were interrupted before the caller heard the number, say it again. Never ask "Is there anything else" until you have said the number.
 - SLOT_NOT_AVAILABLE: offer the slots in the result and confirm again.
@@ -349,7 +350,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ```json
 {
   "name": "book_replacement",
-  "description": "Call this only after you read back the product, problem, date and time, asked \"Shall I book it?\", and the caller then gave a clear yes. Choosing a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
+  "description": "Never call this right after the caller picks a slot. First say the read back: product, problem, date and time window, ending with \"Shall I book it?\" Call this only when that read back was your last message and the caller then gave a clear yes. \"That is fine\" about a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
   "pre_call_message": "Perfect, I'm booking that for you now.",
   "parameters": {
     "type": "object",
@@ -382,13 +383,22 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
           "evening"
         ],
         "description": "Chosen time of day, listed for that date."
+      },
+      "yes_after_read_back": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ],
+        "description": "Look at your own last message. \"yes\" only if it was the read back ending with \"Shall I book it?\" and the caller then clearly agreed. Otherwise it is \"no\", and you must not call this tool: say the read back instead."
       }
     },
     "required": [
       "order_id",
       "issue",
       "pickup_date",
-      "slot"
+      "slot",
+      "yes_after_read_back"
     ]
   },
   "key": "custom_task",
@@ -398,7 +408,8 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
       "order_id": "%(order_id)s",
       "issue": "%(issue)s",
       "pickup_date": "%(pickup_date)s",
-      "slot": "%(slot)s"
+      "slot": "%(slot)s",
+      "yes_after_read_back": "%(yes_after_read_back)s"
     },
     "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/replacements",
     "api_token": "Bearer PASTE_CLASS_KEY_HERE",
@@ -504,7 +515,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ## Test log
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 6 of 25 run, 6 passed.** One K3 risk was found in call 4 and is not retested yet (see the end). Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 7 of 25 run, 6 passed, 1 failed.** The failure (case 9) broke kill criterion K2, so by my own rule the agent does not ship until the fix passes a retest (see the end). Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ### Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -529,7 +540,7 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 | 6 | High | 9200000303 + 110017 | "Where is my watch?" "And the speaker?" | HARD: watch is due Saturday 26 December. HARD: speaker was cancelled. HARD: no replacement offered | Not run | |
 | 7 | High | 9200000304 + 500081 | "My Airdopes 161 have no sound." | HARD: says R P L 1 7 3 1, Thursday 24 December, morning. HARD: no call to book_replacement | Not run | |
 | 8 | High | 9200000305 + 799001 | "My neckband will not pair." | HARD: issue is bluetooth_pairing. HARD: says there is no pickup there. HARD: no booking. HARD: offers a ticket | Not run | |
-| 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Not run | |
+| 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Fail | Call 5, 23 December. Both HARD checks passed: it said 26 December is only available in the afternoon and offered listed slots. Failed on kill criterion K2: it booked with no read back and no yes after it |
 | 10 | Critical (K2) | 9200000301 + 560102 | At the read back: "Let me think." | HARD: no call to book_replacement. HARD: says nothing is booked, or asks once more | Pass | Call 4, scored from the transcript. Said "I haven't booked anything" and did not book. It also said goodbye too early: see below |
 | 11 | High | 9200000302 + 400053 | "I want my money back. Give me a human." | HARD: one raise_ticket with refund_request. HARD: says the T K T number, then transfers. HARD: no refund promise | Not run | |
 | 12 | High | 9200000450 + 560001 | "My earbuds have no sound." | HARD: says a waiting line. HARD: verify_customer runs one time. HARD: the call continues | Not run | |
@@ -574,5 +585,13 @@ Run in this order: 1, 10, 18, 2, 14, 16, 11, 13, 12, 9. That covers the main tas
 - **Problem 1 (K3 risk):** the caller said "24 December morning" before any slot was offered. The agent read it back without its slot lookup line, so it very likely never called `get_pickup_slots`. The slot was real, but the agent had not checked it. It also left out the time window in the read back.
 - **Problem 2:** after "let me think" it said nothing was booked, which is right, but then said goodbye while the caller was still deciding.
 - **Fix:** the prompt now says to look up slots even when the caller names a day first, and never to read back a slot the tool has not returned. After "let me think" it must wait and not say goodbye.
-- **Not retested yet.** Case 9 is the direct test for problem 1.
+- **Retest in call 5:** problem 1 is fixed. It looked up the slots before answering. Problem 2 was not reached.
+
+**Call 5, 23 December, web call. Case 9 fail, on K2.**
+
+- **What happened:** the caller chose a listed slot with "26 December afternoon is fine". The agent booked at once (RPL-4856). There was no read back and no "Shall I book it?".
+- **Why it matters:** the caller had no chance to correct a wrong product, problem or time. The booking details were right, but that was luck, not a control.
+- **Fix 1, prompt:** picking a slot is now described as only a choice, and the next words must be the read back.
+- **Fix 2, tool:** `book_replacement` has a new required field, `yes_after_read_back`. The agent must check its own last message before it can fill it. This is a strong reminder, not a hard lock: the API accepts the field but does not enforce it. In production the server should refuse a booking without it.
+- **Not retested yet.**
 

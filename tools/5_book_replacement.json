@@ -1,6 +1,6 @@
 {
   "name": "book_replacement",
-  "description": "Call this only after you read back the product, problem, date and time, asked \"Shall I book it?\", and the caller then gave a clear yes. Choosing a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
+  "description": "Never call this right after the caller picks a slot. First say the read back: product, problem, date and time window, ending with \"Shall I book it?\" Call this only when that read back was your last message and the caller then gave a clear yes. \"That is fine\" about a slot, maybe, let me think, or silence is not a yes. Call it one time only. The date and slot must come from a get_pickup_slots result in this call.",
   "pre_call_message": "Perfect, I'm booking that for you now.",
   "parameters": {
     "type": "object",
@@ -33,13 +33,22 @@
           "evening"
         ],
         "description": "Chosen time of day, listed for that date."
+      },
+      "yes_after_read_back": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ],
+        "description": "Look at your own last message. \"yes\" only if it was the read back ending with \"Shall I book it?\" and the caller then clearly agreed. Otherwise it is \"no\", and you must not call this tool: say the read back instead."
       }
     },
     "required": [
       "order_id",
       "issue",
       "pickup_date",
-      "slot"
+      "slot",
+      "yes_after_read_back"
     ]
   },
   "key": "custom_task",
@@ -49,7 +58,8 @@
       "order_id": "%(order_id)s",
       "issue": "%(issue)s",
       "pickup_date": "%(pickup_date)s",
-      "slot": "%(slot)s"
+      "slot": "%(slot)s",
+      "yes_after_read_back": "%(yes_after_read_back)s"
     },
     "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/replacements",
     "api_token": "Bearer PASTE_CLASS_KEY_HERE",

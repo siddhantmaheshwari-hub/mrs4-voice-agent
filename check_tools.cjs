@@ -15,7 +15,7 @@ async function call(name, args) {
 }
 const v = (phone, pincode) => ['verify_customer', { phone, pincode }], w = (n, issue) => ['check_warranty', { order_id: 'BOAT-' + n, issue }];
 const tk = (reason, order_id = '') => ['raise_ticket', { phone: '9200000302', reason, summary: 'Automated tool check.', order_id }];
-const bk = (n, issue, pickup_date, slot) => ['book_replacement', { order_id: 'BOAT-' + n, issue, pickup_date, slot }];
+const bk = (n, issue, pickup_date, slot) => ['book_replacement', { order_id: 'BOAT-' + n, issue, pickup_date, slot, yes_after_read_back: 'yes' }];
 const C = [
   ['1 verify Aditi', v('9200000301', '560102'), r => r.verified && r.orders.length === 2],
   ['1 warranty ok', w(482301, 'no_sound'), r => r.eligible === true],
