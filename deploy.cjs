@@ -37,7 +37,7 @@ function build({ mesa, number, voice, fallbacks }) {
           llm_agent: { agent_type: 'simple_llm_agent', agent_flow_type: 'streaming', llm_config }, transcriber, synthesizer: voice,
           input: { provider: 'plivo', format: 'wav' }, output: { provider: 'plivo', format: 'wav' }, api_tools: { tools, tools_params }
         },
-        task_config: { call_terminate: 420, hangup_after_silence: 20, number_of_words_for_interruption: 2, hangup_after_LLMCall: true, call_cancellation_prompt: rd('hangup_prompt.md') }
+        task_config: { call_terminate: 420, incremental_delay: 500, hangup_after_silence: 20, number_of_words_for_interruption: 2, hangup_after_LLMCall: true, call_cancellation_prompt: rd('hangup_prompt.md') }
       }]
     },
     agent_prompts: { task_1: { system_prompt: rd('prompt.md') } }
