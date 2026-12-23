@@ -18,7 +18,7 @@ const out = [], say = x => { out.push(x); console.log(x) };
   const key = process.env.BOLNA_KEY || await ask('Bolna API key: ');
   const get = async p => { const r = await fetch(API + p, { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(r.status === 401 ? 'Bolna refused the API key.' : `Bolna answered ${r.status} for ${p.split('?')[0]}`); return r.json() };
   const list = await get(`/v2/agent/${ID}/executions?page_number=1&page_size=20`), calls = (list.data || list).filter(c => c.id);
-  const full = await Promise.all(calls.map(c => get(`/executions/${c.id}/debug?include=execution,progression`).catch(e => ({ error: e.message }))));
+  const full = await Promise.all(calls.map(c => get(`/executions/${c.id}/debug?include=execution,progression,logs`).catch(e => ({ error: e.message }))));
   let last = [];
   const all = [], order = calls.map((c, i) => i).sort((a, b) => String(calls[a].created_at).localeCompare(String(calls[b].created_at)));
   for (const i of order) {
@@ -26,7 +26,7 @@ const out = [], say = x => { out.push(x); console.log(x) };
     say(`\n=== ${c.created_at} | ${c.status} | ${c.conversation_duration ?? '?'} s | ${c.id}`);
     if (!p) { say('No turn data: ' + (full[i].error || JSON.stringify(full[i].unavailable))); continue }
     for (const t of p.transcript || []) say(t.kind === 'message' ? `${t.role}: ${t.text}` : t.kind === 'function_call' ? `   [tool ${t.tool_name} ${t.status ?? ''} ${t.response_status_code ?? ''} ${t.tool_latency_ms ?? '?'} ms]` : `   [${t.label}]`);
-    const why = [...new Set(JSON.stringify(full[i].execution || {}).match(/damaged_on_arrival|wrong_item|refund_request|angry_customer|reason\W+other/g) || [])];
+    const why = [...new Set(JSON.stringify((full[i].logs || []).filter(l => /raise_ticket/.test(l.tool_name || ''))).match(/damaged_on_arrival|wrong_item|refund_request|angry_customer|reason\W+other/g) || [])];
     if (why.length) say('Ticket reasons found in the tool log: ' + why.join(', '));
     const got = (p.turns || []).filter(t => PARTS.every(k => typeof t[k] === 'number')), ms = got.map(t => Math.round(PARTS.reduce((s, k) => s + t[k], 0)));
     all.push(...ms); last = ms;
