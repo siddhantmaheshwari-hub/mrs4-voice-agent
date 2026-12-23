@@ -1,0 +1,29 @@
+{
+  "name": "get_pickup_slots",
+  "description": "Call this only after check_warranty returned eligible true and the caller said they want the replacement. It lists the only pickup dates and times you may offer.",
+  "pre_call_message": "Let me see when our courier can come.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "pincode": {
+        "type": "string",
+        "description": "The 6-digit pincode that verify_customer confirmed."
+      }
+    },
+    "required": [
+      "pincode"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "GET",
+    "param": {
+      "pincode": "%(pincode)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/pickup-slots",
+    "api_token": "Bearer PASTE_CLASS_KEY_HERE",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warranty replacement voice agent: test call</title>
+<style>
+body{margin:0;font:17px/1.55 system-ui,"Segoe UI",sans-serif;color:#171a21;background:#fff}
+main{max-width:640px;margin:0 auto;padding:56px 20px 160px}
+h1{font-size:30px;line-height:1.2;margin:0 0 12px}h2{font-size:18px;margin:36px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #dfe2e8}
+.note{color:#5a6170;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Call the warranty replacement agent</h1>
+<p>Press the microphone button, allow the microphone, and say what is wrong with your product. A headset works best.</p>
+<h2>Test customers</h2>
+<table>
+<tr><th>Mobile</th><th>Pincode</th><th>Say</th></tr>
+<tr><td>9200000301</td><td>560102</td><td>My Airdopes have no sound</td></tr>
+<tr><td>9200000302</td><td>400053</td><td>My headphones got wet</td></tr>
+<tr><td>9200000304</td><td>500081</td><td>My Airdopes 161 have no sound</td></tr>
+</table>
+<p class="note">Student case study for Mesa School. Mock data. Not affiliated with or endorsed by boAt. Please do not share real personal details.</p>
+</main>
+<!-- The public key (pk_...) is made for web pages and can only start calls from this site. The secret API key never goes here. -->
+<bolna-widget agent-id="FILL_AGENT_ID" public-key="FILL_PUBLIC_KEY" variant="pill" heading="Start a test call" subheading="Speak in English" position="bottom-center"></bolna-widget>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>

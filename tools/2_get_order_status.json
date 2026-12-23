@@ -1,0 +1,29 @@
+{
+  "name": "get_order_status",
+  "description": "Call this only when a verified caller asks where an order is, or asks for its delivery date or warranty end date. Do not call it before verify_customer returns verified true.",
+  "pre_call_message": "Let me check that order for you.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "Order ID exactly as verify_customer returned it, for example BOAT-482301."
+      }
+    },
+    "required": [
+      "order_id"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "GET",
+    "param": {
+      "order_id": "%(order_id)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/orders",
+    "api_token": "Bearer PASTE_CLASS_KEY_HERE",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "transfer_to_human",
+  "description": "Transfers the call to a human specialist. Use it only after raise_ticket succeeded and you read out the ticket number, for: arrived damaged, wrong item, refund, angry caller, caller asks for a person, or verification failed twice. Use it without a ticket only if raise_ticket failed or the caller refuses to give a number.",
+  "pre_call_message": "I am connecting you to a specialist now. Please stay on the line.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "call_sid": {
+        "type": "string",
+        "description": "unique call id"
+      }
+    },
+    "required": [
+      "call_sid"
+    ]
+  },
+  "key": "transfer_call",
+  "value": {
+    "method": "POST",
+    "param": {
+      "call_sid": "%(call_sid)s",
+      "call_transfer_number": "PASTE_TRANSFER_NUMBER_HERE"
+    },
+    "url": null,
+    "api_token": null,
+    "headers": {}
+  }
+}

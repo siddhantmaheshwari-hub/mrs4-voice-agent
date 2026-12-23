@@ -1,0 +1,61 @@
+{
+  "name": "book_replacement",
+  "description": "Call this only after you read back the product, problem, date and time, asked \"Shall I book it?\", and the caller then gave a clear yes. Choosing a slot, maybe, let me think, or silence is not a yes. Call it one time only.",
+  "pre_call_message": "I am booking your replacement now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "Order ID exactly as verify_customer returned it, for example BOAT-482301."
+      },
+      "issue": {
+        "type": "string",
+        "enum": [
+          "no_sound",
+          "not_charging",
+          "bluetooth_pairing",
+          "battery_drain",
+          "physical_damage",
+          "water_damage"
+        ],
+        "description": "The same value you sent to check_warranty."
+      },
+      "pickup_date": {
+        "type": "string",
+        "description": "Chosen date in YYYY-MM-DD, from get_pickup_slots, for example 2026-12-24."
+      },
+      "slot": {
+        "type": "string",
+        "enum": [
+          "morning",
+          "afternoon",
+          "evening"
+        ],
+        "description": "Chosen time of day, listed for that date."
+      }
+    },
+    "required": [
+      "order_id",
+      "issue",
+      "pickup_date",
+      "slot"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "order_id": "%(order_id)s",
+      "issue": "%(issue)s",
+      "pickup_date": "%(pickup_date)s",
+      "slot": "%(slot)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/replacements",
+    "api_token": "Bearer PASTE_CLASS_KEY_HERE",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1",
+      "Content-Type": "application/json"
+    }
+  }
+}

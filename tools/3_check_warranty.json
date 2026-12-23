@@ -1,0 +1,43 @@
+{
+  "name": "check_warranty",
+  "description": "Call this after a verified caller has said which order is faulty and what is wrong. It decides if a free replacement is possible. Do not offer a replacement unless it returns eligible true. Do not use it for a product that arrived damaged or a wrong item.",
+  "pre_call_message": "Let me check your warranty.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "description": "Order ID exactly as verify_customer returned it, for example BOAT-482301."
+      },
+      "issue": {
+        "type": "string",
+        "enum": [
+          "no_sound",
+          "not_charging",
+          "bluetooth_pairing",
+          "battery_drain",
+          "physical_damage",
+          "water_damage"
+        ],
+        "description": "The one value that matches the problem. physical_damage is cracked, broken or dropped. water_damage is any contact with water."
+      }
+    },
+    "required": [
+      "order_id",
+      "issue"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "GET",
+    "param": {
+      "order_id": "%(order_id)s",
+      "issue": "%(issue)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/warranty",
+    "api_token": "Bearer PASTE_CLASS_KEY_HERE",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1"
+    }
+  }
+}

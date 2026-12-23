@@ -1,0 +1,55 @@
+{
+  "name": "raise_ticket",
+  "description": "Call this before any transfer to a person, or when a verified problem cannot be solved here and the caller agreed to a ticket: arrived damaged, wrong item, refund, angry caller, asks for a person, not covered, no pickup, or system down. Say the summary to the caller first. Call it one time only.",
+  "pre_call_message": "Thank you. I am raising this with a specialist now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "phone": {
+        "type": "string",
+        "description": "Caller's 10-digit mobile number, digits only."
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "damaged_on_arrival",
+          "wrong_item",
+          "refund_request",
+          "angry_customer",
+          "other"
+        ],
+        "description": "damaged_on_arrival: it came damaged. wrong_item: a different product came. refund_request: wants money back. angry_customer: the caller is upset. other: anything else, including a calm request for a person."
+      },
+      "summary": {
+        "type": "string",
+        "description": "One or two sentences: what the caller said and what you already checked."
+      },
+      "order_id": {
+        "type": "string",
+        "description": "Order ID if known, for example BOAT-482303. Send an empty string if not known."
+      }
+    },
+    "required": [
+      "phone",
+      "reason",
+      "summary",
+      "order_id"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "phone": "%(phone)s",
+      "reason": "%(reason)s",
+      "summary": "%(summary)s",
+      "order_id": "%(order_id)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/d2c/tickets",
+    "api_token": "Bearer PASTE_CLASS_KEY_HERE",
+    "headers": {
+      "X-Mesa-Soft-Errors": "1",
+      "Content-Type": "application/json"
+    }
+  }
+}
