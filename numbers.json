@@ -1,5 +1,5 @@
 {
-  "_help": "Costs are my assumptions, with sources in templates/one_pager.template.md. latency_ms is real: one number per complete turn from call_report.cjs, 8 web calls on 23 December, before the speed change.",
+  "_help": "Costs are my assumptions, with sources in templates/one_pager.template.md. latency_ms is real: one number per complete reply from call_report.cjs, 6 web calls after the speed change, 23 December.",
   "example_values": false,
   "bolna_usd_per_minute": 0.06,
   "inr_per_usd": 91,
@@ -7,5 +7,5 @@
   "share_resolved": 0.7,
   "human_cost_per_call_inr": 55,
   "calls_per_month": 10000,
-  "latency_ms": [2146, 4636, 2111, 2208, 4543, 4177, 2956, 3559, 3367, 3386, 2935, 2779, 4427, 3336, 5374, 4160, 3339, 2776, 3990, 3867, 1767, 2375, 1789, 3005, 2568, 1991, 3376]
+  "latency_ms": [932, 1208, 4288, 4486, 988, 4605, 2040, 1152, 1242, 1222]
 }

@@ -7,8 +7,8 @@
 ## Latency per turn (Bolna Call History)
 | Turns measured | Median | Worst |
 |---|---|---|
-| 27 | 3336 ms | 5374 ms |
-Slowest step: deciding that the caller has finished speaking. One change I made: the extra wait before a reply went from 900 to 500 ms, with shorter waiting lines. Before: median 3,336 ms. After: median 2,040 ms, but over only 7 replies.
+| 10 | 1232 ms | 4605 ms |
+Slowest step: deciding that the caller has finished speaking. One change I made: the extra wait before a reply went from 900 to 500 ms, with shorter waiting lines. Before: median 3,336 ms. After: median 1,232 ms, but over only 10 replies. The table shows the numbers after the change.
 Sandbox API alone, 24 checks on 23 December 2026: about 0.35 s for a normal call, 4.8 s for the slow test record.
 
 ## Cost per call

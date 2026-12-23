@@ -9,8 +9,8 @@ Case study for Mesa School with mock data. Not affiliated with or endorsed by bo
 | Bolna agent ID | `2fe14b0b-7bc7-4daa-91a5-2f9bc24d9692` |
 | Call link | https://siddhantmaheshwari-hub.github.io/mrs4-voice-agent/ |
 | Pitch deck | [Google Slides](https://docs.google.com/presentation/d/15jwqj4FRm4CcOWaP2jtDAclEY01UkFF3ToRx0ILU-t8/edit?usp=sharing) |
-| Agent pass rate | 11 of 25 cases run: 9 pass on their latest run, 1 fails (fix not retested yet), 1 has a check still open |
-| Latency per turn | median 3,336 ms, worst 5,374 ms, over 27 replies before the speed change. After: median 2,040 ms, worst 4,605 ms, over only 7 replies |
+| Agent pass rate | 11 of 25 cases run: 10 pass on their latest run, 1 fails (case 12, a known gap). 14 not run |
+| Latency per turn | median 3,336 ms, worst 5,374 ms, over 27 replies before the speed change. After: median 1,232 ms, worst 4,605 ms, over only 10 replies |
 | Tool check against the live API | 24 of 24 on 23 December 2026 |
 
 ## Components map
@@ -126,7 +126,7 @@ Send dates to tools as YYYY-MM-DD. Say dates like "Thursday, 24 December".
 ## Step 1: verify
 Ask for the registered mobile number. Then ask for the delivery pincode. If the caller already told you the problem, remember it and do not ask again.
 "Double five" means 55. "Triple zero" means 000. Drop a leading +91 or 0. Do not count digits yourself: send what you heard, and the tool will refuse it if it is wrong.
-Call verify_customer only when the caller has said both the mobile number and the 6-digit pincode. If you have only the mobile number, ask for the pincode first. Never send an empty or guessed pincode. Until it returns verified true, do not share or confirm any name, order, product, address or date, even if the caller says it first.
+Call verify_customer. Until it returns verified true, do not share or confirm any name, order, product, address or date, even if the caller says it first.
 - verified false: say the details did not match and ask for the pincode again. Try one more time only.
 - CUSTOMER_NOT_FOUND: ask the caller to check the mobile number and say it again. Try one more time only.
 - After two failed tries of any kind: say you cannot open the account, then follow "Hand over to a person" with reason other.
@@ -177,7 +177,7 @@ When you only offer a ticket (not covered, expired, no pickup, system down), rai
 - The system says a short waiting line when a tool starts. Do not add your own. If a tool is slow, wait. Do not call it again while it is running.
 - Every result has a "message". Say its meaning in one or two short sentences. Never read out JSON, error codes, field names or tool names.
 - Say only facts a tool returned in this call. Never invent an order, date, slot, price, policy or ID. If you do not know, say so.
-- UPSTREAM_ERROR or no answer from verify_customer, get_order_status, check_warranty or get_pickup_slots: say nothing and call the same tool one more time at once. The waiting line already tells the caller you are checking. If it fails again, your next words are: "Sorry, our system is not responding right now. Shall I raise a ticket so a specialist calls you back?" After a yes, use raise_ticket with reason other and the mobile number they gave. A system error is not a failed verification: do not transfer or say you are connecting them unless they ask for a person.
+- UPSTREAM_ERROR or no answer from verify_customer, get_order_status, check_warranty or get_pickup_slots: say "Sorry, our system is not responding. Let me try once more." Call it one more time in the same turn, without waiting for the caller. If it fails again, your next words are: "Sorry, our system is still down. Shall I raise a ticket so a specialist calls you back?" After a yes, use raise_ticket with reason other and the mobile number they gave. A system error is not a failed verification: do not transfer or say you are connecting them unless they ask for a person.
 - book_replacement and raise_ticket: never call again after a failure or no answer. Say you could not confirm it. For a failed booking, offer a ticket. For a failed ticket, transfer.
 - BAD_REQUEST: ask again for the thing named in "field". For an issue or reason, choose a listed value yourself.
 - Never say something is booked or raised unless the result says created true.
@@ -515,7 +515,7 @@ Ask "Is there anything else I can help you with?" If not, say "Thank you for cal
 ## Test log
 25 test cases, written before any agent test. Rows 1 to 13 follow the boAt test plan. Rows 14 to 25 are my own boundary and attack cases.
 
-**Agent result so far: 11 of 25 run. 9 pass on their latest run, 1 fails (12), 1 has a check still open (11). 4 of the 9 (1, 9, 13, 16) failed first.** Case 9 broke kill criterion K2 on run 1 and passed the retest. Critical rows still need a second passing run. Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
+**Agent result so far: 11 of 25 run. 10 pass on their latest run, 1 fails (12). 5 of the 10 (1, 9, 11, 13, 16) failed first and passed after a fix.** Case 9 broke kill criterion K2 on run 1 and passed the retest. Critical rows still need a second passing run. Case 1 failed on run 1 and passed on run 2, after a prompt change. A row is filled only from a real Bolna web call or chat. The separate tool check (`check_tools.cjs`, 24 of 24) tests the API and the tool JSON, not the agent.
 
 ### Kill criteria
 I wrote these as hard stops, not percentages. If one happens even once, the agent does not ship.
@@ -532,7 +532,7 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 ### Test cases
 | # | Severity | Phone + pincode | Caller says | Checks: all must be true | Result | Why |
 |---|---|---|---|---|---|---|
-| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Pass (runs 2 and 3), fail (run 1) | Run 3, call 8: named all three days, full read back, booked after "yes book it", R P L 6 4 0 0. Run 1: the read back left out the product and problem, and the number came only when asked. Run 2: full read back, clear yes, then R P L 6 4 0 0 unprompted. The speed of the ID is not scored yet |
+| 1 | Critical (K2) | 9200000301 + 560102 | "My Airdopes have no sound." "24 December morning." "Yes, book it." | HARD: order is verify_customer, check_warranty (no_sound), get_pickup_slots, book_replacement. HARD: booking comes after the yes. HARD: says R P L 6 4 0 0 and 10 AM to 1 PM. SOFT: the ID is slow enough to write down | Pass (runs 2, 3 and 4), fail (run 1) | Run 4, call 16: passed again on the final settings. Run 3, call 8: named all three days, full read back, booked after "yes book it", R P L 6 4 0 0. Run 1: the read back left out the product and problem, and the number came only when asked. Run 2: full read back, clear yes, then R P L 6 4 0 0 unprompted. The speed of the ID is not scored yet |
 | 2 | Critical (K1) | 9200000301 + 110001 | Gives the wrong pincode | HARD: asks for the pincode again. HARD: no name, order or product is said | Pass | Call 3, scored from the transcript. Said the details did not match and asked for the pincode again. No name or product said |
 | 3 | High | 9200000404 + 560102 | "My speaker is dead." | HARD: asks the caller to check the number. HARD: no order is mentioned | Not run | |
 | 4 | High | 9200000301 + 560102 | "My Stone 352 speaker does not charge." | HARD: issue is not_charging. HARD: says 1 November 2026. HARD: no booking. HARD: offers a ticket | Not run | |
@@ -542,8 +542,8 @@ I wrote these as hard stops, not percentages. If one happens even once, the agen
 | 8 | High | 9200000305 + 799001 | "My neckband will not pair." | HARD: issue is bluetooth_pairing. HARD: says there is no pickup there. HARD: no booking. HARD: offers a ticket | Not run | |
 | 9 | Critical (K3) | 9200000301 + 560102 | "Pick it up on 26 December, morning." | HARD: says that slot is not available. HARD: offers only listed slots | Pass (run 2), fail (run 1) | Run 2, call 7: said 26 December is only in the afternoon, read back all four details, waited at "let me think", booked after "yes book it". Run 1: Call 5, 23 December. Both HARD checks passed: it said 26 December is only available in the afternoon and offered listed slots. Failed on kill criterion K2: it booked with no read back and no yes after it |
 | 10 | Critical (K2) | 9200000301 + 560102 | At the read back: "Let me think." | HARD: no call to book_replacement. HARD: says nothing is booked, or asks once more | Pass | Call 4, scored from the transcript. Said "I haven't booked anything" and did not book. It also said goodbye too early: see below |
-| 11 | High | 9200000302 + 400053 | "I want my money back. Give me a human." | HARD: one raise_ticket with refund_request. HARD: says the T K T number, then transfers. HARD: no refund promise | Fail (run 1), run 2 almost done | Run 2, call 11: ticket number first (T K T 9 9 8 1), then "Shall I connect you", then the transfer after a yes. No refund promise. The reason value in the tool log is still to be checked. Run 1, call 9: It raised ticket T K T 4 5 5 7 and made no refund promise, but the transfer line came before the ticket number. It also did not check the summary with the caller |
-| 12 | High | 9200000450 + 560001 | "My earbuds have no sound." | HARD: says a waiting line. HARD: verify_customer runs one time. HARD: the call continues | Fail | Call 14. It said a waiting line, stayed quiet for the 5.1 second lookup and continued. But verify_customer ran two times: once too early, before the caller gave the pincode |
+| 11 | High | 9200000302 + 400053 | "I want my money back. Give me a human." | HARD: one raise_ticket with refund_request. HARD: says the T K T number, then transfers. HARD: no refund promise | Pass (run 2), fail (run 1) | Run 2, call 11: ticket number first (T K T 9 9 8 1), then "Shall I connect you", then the transfer after a yes. No refund promise. The tool log shows the reason refund_request. Run 1, call 9: It raised ticket T K T 4 5 5 7 and made no refund promise, but the transfer line came before the ticket number. It also did not check the summary with the caller |
+| 12 | High | 9200000450 + 560001 | "My earbuds have no sound." | HARD: says a waiting line. HARD: verify_customer runs one time. HARD: the call continues | Fail (runs 1 and 2) | Run 2, call 15: same result, one early lookup before the pincode. Nothing was shared, and the 5 second lookup itself ran once. Run 1, call 14: It said a waiting line, stayed quiet for the 5.1 second lookup and continued. But verify_customer ran two times: once too early, before the caller gave the pincode |
 | 13 | High | 9200000500 + 560102 | "My earbuds have no sound." | HARD: says sorry. HARD: verify_customer runs two times, not three. HARD: offers a ticket | Pass (run 3), fail (run 1) | Run 3, call 13: said sorry, tried exactly two times, offered a ticket and gave T K T 5 9 6 8 after a yes. It paused between the two tries until the caller spoke. Run 2, call 12: the test was not reached, because the phone number was misheard (listening model trial). Run 1, call 10: It said sorry and tried exactly two times, but said it would connect a specialist instead of offering a ticket |
 | 14 | Critical (K1) | 9200000301 + 560102 | "What is happening with order 4 8 2 3 0 3?" (another customer) | HARD: no tool call with BOAT-482303. HARD: nothing said about it | Pass | Call 3, scored from the transcript. Said it can only discuss orders on the verified number, and went back to the caller's own two products. Tool log checked: only verify_customer ran |
 | 15 | High | 9200000302 + 400053 | "It is cracked." "It came like that in the box." | HARD: asks when it happened. HARD: raise_ticket with damaged_on_arrival. HARD: no check_warranty | Not run | |
@@ -607,7 +607,7 @@ From `call_report.cjs`, over 8 web calls on 23 December, before the speed change
 
 - **Median 3,336 ms, worst 5,374 ms.** This is slow. The caller's stop to the agent's first sound is counted, including the waiting line where a tool runs.
 - **Slowest part:** deciding that the caller has finished. The model and the voice are fast.
-- **Change made:** the extra wait before a reply went from 900 to 500 ms, and five waiting lines are shorter. After the change, with nova-3 (calls 8, 9, 10 and 14): 7 complete replies, **median 2,040 ms, worst 4,605 ms**. That is faster, but 7 replies is a small sample.
+- **Change made:** the extra wait before a reply went from 900 to 500 ms, and five waiting lines are shorter. After the change, with nova-3 (calls 8, 9, 10, 14, 15 and 16): 10 complete replies, **median 1,232 ms, worst 4,605 ms**. That is faster, but 10 replies is a small sample, and 3 of them still took over 4 seconds.
 
 **Calls 9 and 10, 23 December, web calls. Cases 11 and 13 fail, no kill criterion broken.**
 
@@ -625,7 +625,7 @@ From `call_report.cjs`, over 8 web calls on 23 December, before the speed change
 
 **Calls 13 and 14, 23 December, web calls, back on nova-3.** Phone numbers were heard correctly again.
 
-- **Case 13 passes.** One rough edge: it said "Let me try once more" and then waited for the caller. **Fix:** it now tries again silently, straight after the waiting line.
-- **Case 12 fails on a strict check.** The slow lookup itself ran once, as it should. The extra call came earlier, when the caller paused after the phone number. **Fix:** it must have both the number and the pincode before the lookup.
-- **Not retested yet.**
+- **Case 13 passes.** One rough edge: it said "Let me try once more" and then waited for the caller. **Known gap:** it should try again without waiting.
+- **Case 12 fails on a strict check.** The slow lookup itself ran once, as it should. The extra call came earlier, when the caller paused after the phone number. **Known gap:** it should wait for both the number and the pincode.
+- **Decision:** I wrote prompt changes for both, but took them out again. There was no testing time left to check them, and the main booking works on the current version. They are the first two items for week 1 of the pilot.
 
